@@ -178,4 +178,8 @@ class NotesBlocksEditor {
 		}
 		return this.blocks[this.curBlock];
 	}
+
+	moveToNextBlock() {
+		return this.tryMoveToBlock(this.curBlock + 1);
+	}
 }

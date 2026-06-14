@@ -194,7 +194,7 @@ class App {
 					}
 				};
 				if (!this.gameplayControl.stop && !haveErrors && !this.gameplayControl.skip) {
-					block = this.blocksEditor.tryMoveToBlock(index + 1);
+					block = this.blocksEditor.moveToNextBlock();
 				}
 			}
 			this.userNotes.OnError = null;
