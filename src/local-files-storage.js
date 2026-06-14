@@ -4,13 +4,14 @@ class LocalStorage {
 		this.storeName = storeName;
 		this.storeOptions = storeOptions;
 		this.db = null;
+		this.version = 2;
 	}
 
 	async initDB() {
 		if (this.db) {
 			return this.db;
 		} else return new Promise((resolve, reject) => {
-			const request = indexedDB.open(this.dbName);
+			const request = indexedDB.open(this.dbName, this.version);
 			request.onupgradeneeded = (e) => {
 				const db = e.target.result;
 				db.createObjectStore(this.storeName, this.storeOptions);
@@ -115,7 +116,7 @@ class LocalFilesStorage extends LocalStorage {
 }
 
 class LocalSettingsStorage extends LocalStorage {
-	constructor(dbName = "FileStorageDB", storeName = "settings") {
+	constructor(dbName = "SettingsStorageDB", storeName = "settings") {
 		super(dbName, storeName);
 	}
 	async saveSettings(settings) {
