@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>OPAQ Piano. Yet another piano sheets.</title>
+
+	<script src="./opensheetmusicdisplay.min.js"></script>
+	<script src="./src/midi-device.js"></script>
+	<script src="./src/notes-renderer.js"></script>
+	<script src="./src/local-files-storage.js"></script>
+	<script src="./src/popup-window.js"></script>
+	<script src="./src/app-settings-manager.js"></script>
+	<script src="./src/file-manager-ui.js"></script>
+	<script src="./src/notes-set.js"></script>
+	<script src="./src/notes-blocks-editor.js"></script>
+	<script src="./src/app.js"></script>
+
+	<link rel="stylesheet" href="./style.css">
+	<style id="dynamic-styles"></style>
+</head>
+
+<body>
+	<div id="header-sticky-panel">
+		<div class="panel-main">
+			<div class="info-row">
+				<div>Mode: <span id="status-app" class="normal">GameInit</span></div>
+				<div>Status: <span id="status-game" class="normal"></span></div>
+			</div>
+			<div id="blocks-timeline"></div>
+
+			<div id="channels-container" class="channels">
+				<div id="hands-group">
+					<input type="radio" id="btn20" value="12" name="btn-group">
+					<label for="btn20" class="hand-badge left">🤚</label>
+
+					<input type="radio" id="btn21" value="13" name="btn-group">
+					<label for="btn21" class="hand-badge left">🎧🤚</label>
+
+					<input type="radio" id="btn22" value="15" name="btn-group" checked>
+					<label for="btn22" class="hand-badge"><span class="flipX">🤚</span>🤚</span></label>
+
+					<input type="radio" id="btn12" value="7" name="btn-group">
+					<label for="btn12" class="hand-badge">🎧🤚</label>
+
+					<input type="radio" id="btn02" value="3" name="btn-group">
+					<label for="btn02" class="hand-badge">🤚</label>
+				</div>
+				<div id="block-controls">
+					<span id="play-mode-icon">🎹</span>
+					<button id="switch-play-mode" class="button green"><img src="./images/midi0.png"></button>
+					<button id="block-edit" class="button blue">Blocks</button>
+					<div id="block-edit-content">
+						<button id="block-cmd-expand-left" class="button "><img src="./images/block_left.png"><img
+								src="./images/midi6.png"></button>
+						<button id="block-cmd-expand-left-alt" class="button "><img
+								src="./images/block_left_alt.png"><img src="./images/midi4.png"></button>
+						<button id="block-cmd-expand-right-alt" class="button "><img src="./images/block_left_alt.png"
+								class="flipX"><img src="./images/midi3.png"></button>
+						<button id="block-cmd-expand-right" class="button "><img src="./images/block_left.png"
+								class="flipX"><img src="./images/midi5.png"></button>
+						<span style="width: 24px"> </span>
+					</div>
+					<button id="block-cmd-prev" class="button ">⬅ <img src="./images/midi2.png"></button>
+					<button id="block-cmd-next" class="button "><img src="./images/midi1.png"> ➔</button>
+				</div>
+			</div>
+		</div>
+		<div class="panel-sidebar">
+			<div class="row-group">
+				<button id="btn-open-files" class="button big">📂</button>
+			</div>
+			<div class="row-group">
+				<button id="btn-open-settings" class="button big">⚙️</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="popup-overlay" id="popupFilesManager">
+		<div class="popup-window">
+			<button class="close-popup-btn" id="close-btn" title="Close">&times;</button>
+			<div class="upload-holder">
+				<button class="upload-btn" onclick="document.getElementById('fileInput').click()">Add file 📝</button>
+			</div>
+			<div class="main-content">
+				<div class="controls">
+					<input type="file" id="fileInput" accept=".musicxml" style="display: none;">
+					<button id="directionBtn" class="direction-btn">▲</button>
+					<div id="sortButtonsContainer" class="sort-container"></div>
+
+				</div>
+				<div class="file-grid" id="fileGrid"></div>
+			</div>
+		</div>
+	</div>
+
+
+	<div class="popup-overlay" id="popupSettings" style="justify-content: flex-end;">
+		<div class="popup-window" style="width:300px; margin-right:72px;">
+			<button class="close-popup-btn" id="close-btn" title="Close">&times;</button>
+			<div class="main-content settings-container">
+				<h3>Application settings</h3>
+
+				<div class="setting-group">
+					<label for="midiIn">🎹 MIDI-In:</label>
+					<select id="midiIn">
+						<option>-- Select midi-in --</option>
+					</select>
+				</div>
+				<div class="setting-group">
+					<label for="midiOut">🎧 MIDI-Out:</label>
+					<select id="midiOut">
+						<option>-- Select midi-out --</option>
+					</select>
+					<label class="setting-row">
+						<input type="checkbox" id="midiOutSelfNotes" checked> 🔊 Forward midi-in notes</label>
+					<div id="midiOutSelfNotesParams">
+						<div class="setting-group">
+							<label>Channel:
+								<input type="text" id="midiOutSelfChannelNum" placeholder="Same as input" value=""
+									disabled>
+							</label>
+							<label>
+								<input type="checkbox" id="midiOutSelfChannelAsInput" checked> Same as input</label>
+						</div>
+					</div>
+				</div>
+				<div class="setting-group">
+					<label for="midiLed">✨ MIDI-LED-Out:</label>
+					<select id="midiLed">
+						<option>-- Select midi-led --</option>
+					</select>
+					<label>Robot:
+						<input type="text" id="midiLedRobot" placeholder="Robot" value="7">
+					</label>
+					<label>Left:
+						<input type="text" id="midiLedL" placeholder="Left" value="5">
+					</label>
+					<label>Right:
+						<input type="text" id="midiLedR" placeholder="Right" value="6">
+					</label>
+
+				</div>
+
+			</div>
+
+		</div>
+	</div>
+
+	<div class="context-menu" id="contextMenu">
+		<div class="context-menu-item" id="menuRename">📝 Rename</div>
+		<hr>
+		<div class="context-menu-item" id="menuEditTitle">✏️ Title</div>
+		<div class="context-menu-item" id="menuEditAuthor">✏️ Author</div>
+		<hr>
+		<div class="context-menu-item red" id="menuDelete">🗑️ Delete</div>
+	</div>
+
+	<div id="score-container"></div>
+	<script src="./src/entry-point.js"></script>
+</body>
+
+</html>
